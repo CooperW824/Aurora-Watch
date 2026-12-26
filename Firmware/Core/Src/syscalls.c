@@ -8,7 +8,7 @@
  *            need which of these lowlevel functions
  *            please consult the Newlib or Picolibc libc-manual
  ******************************************************************************
-*/
+ */
 /* Includes */
 #include "stm32u0xx_hal.h"
 #include <errno.h>

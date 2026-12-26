@@ -44,10 +44,10 @@ int main(void) {
   LSM303_Int16Vec3 mag_data;
 
   while (1) {
-    HAL_Delay(1000);
+    HAL_Delay(100);
     LSM303_Accel_ReadData(&lsm303_handle, &accel_data);
     LSM303_Mag_ReadData(&lsm303_handle, &mag_data);
-    printf("Accel (X, Y, Z): %d, %d, %d | Mag (X, Y, Z): %d, %d, %d\n",
+    printf("Accel (X, Y, Z): %d, %d, %d | Mag (X, Y, Z): %d, %d, %d\r\n",
            accel_data.x, accel_data.y, accel_data.z, mag_data.x, mag_data.y,
            mag_data.z);
   }
