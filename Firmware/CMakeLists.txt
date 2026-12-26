@@ -49,6 +49,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/tmp1075.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/lsm303agr.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/timekeeping.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/init.c
 )
 
 # Add include paths

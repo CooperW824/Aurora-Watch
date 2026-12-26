@@ -98,7 +98,7 @@
 #define LSM303_A_LR (0U << 3)
 
 #define LSM303_A_BIG_ENDIAN (1U << 6)
-#define LSM303_A_LITLE_ENDIAN (0U << 6)
+#define LSM303_A_LITTLE_ENDIAN (0U << 6)
 #define LSM303_A_BLOCK_DATA_UPDATE_ENABLE (1U << 7)
 #define LSM303_A_BLOCK_DATA_UPDATE_DISABLE (0U << 7)
 
@@ -118,7 +118,8 @@
 #define LSM303_A_LIR_INT2 (1U << 1)
 #define LSM303_A_D4D_INT1 (1U << 2)
 #define LSM303_A_LIR_INT1 (1U << 3)
-#define LSM303_A_FIFO_EN (1U << 6)
+#define LSM303_A_FIFO_ENABLE (1U << 6)
+#define LSM303_A_FIFO_DISABLE (0U << 6)
 #define LSM303_A_BOOT (1U << 7)
 
 /* ============================================================
@@ -134,10 +135,12 @@
 #define LSM303_M_ODR_20HZ (0x1U << 2)
 #define LSM303_M_ODR_50HZ (0x2U << 2)
 #define LSM303_M_ODR_100HZ (0x3U << 2)
+#define LSM303_M_ODR_MASK (0x3U << 2)
 
 #define LSM303_M_MODE_CONTINUOUS 0x0U
 #define LSM303_M_MODE_SINGLE 0x1U
 #define LSM303_M_MODE_IDLE 0x2U /* 0x3 also valid, same as 0x2 */
+#define LSM303_M_MODE_MASK 0x3U
 
 /* ============================================================
  * CFG_REG_B_M (61h): 000 OFF_CANC_ONE_SHOT INT_on_DataOFF Set_FREQ OFF_CANC LPF
@@ -209,7 +212,7 @@ typedef struct {
 
   uint8_t i2c_disable;
   uint8_t block_data_update;
-  uint8_t endianess;
+  uint8_t endianess; // If 0, data is LSB first. If 1, data is MSB first.
   uint8_t self_test;
 } LSM303_MagConfigTypeDef;
 
