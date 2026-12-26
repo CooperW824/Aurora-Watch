@@ -42,11 +42,23 @@ int main(void) {
 
   LSM303_Int16Vec3 accel_data;
   LSM303_Int16Vec3 mag_data;
+  uint8_t accel_data_ready = 0;
+  uint8_t mag_data_ready = 0;
 
   while (1) {
     HAL_Delay(100);
-    LSM303_Accel_ReadData(&lsm303_handle, &accel_data);
-    LSM303_Mag_ReadData(&lsm303_handle, &mag_data);
+    LSM303_Accel_IsDataReady(&lsm303_handle, &accel_data_ready);
+    LSM303_Mag_IsDataReady(&lsm303_handle, &mag_data_ready);
+    printf("Accel Data Ready: %d | Mag Data Ready: %d\r\n", accel_data_ready,
+           mag_data_ready);
+
+    if (accel_data_ready) {
+      LSM303_Accel_ReadData(&lsm303_handle, &accel_data);
+    }
+    if (mag_data_ready) {
+      LSM303_Mag_ReadData(&lsm303_handle, &mag_data);
+    }
+
     printf("Accel (X, Y, Z): %d, %d, %d | Mag (X, Y, Z): %d, %d, %d\r\n",
            accel_data.x, accel_data.y, accel_data.z, mag_data.x, mag_data.y,
            mag_data.z);

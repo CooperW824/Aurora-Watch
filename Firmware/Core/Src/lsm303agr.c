@@ -1,4 +1,5 @@
 #include "lsm303agr.h"
+#include "utils.h"
 #include <stdint.h>
 
 #define LSM303_A_DATA_READY_MASK (1 << 3)
@@ -29,8 +30,8 @@ HAL_StatusTypeDef LSM303_Accel_SetControlRegs(LSM303_HandleTypeDef *handle) {
   data[1] = handle->accel_cfg->fifo_enable;
 
   status = HAL_I2C_Mem_Write(handle->i2c_bus, handle->accel_address << 1,
-                             LSM303_REG_CTRL_REG4_A, I2C_MEMADD_SIZE_8BIT, data,
-                             2, HAL_MAX_DELAY);
+                             LSM303_REG_CTRL_REG4_A | LSM303_REG_AUTO_INCREMENT,
+                             I2C_MEMADD_SIZE_8BIT, data, 2, HAL_MAX_DELAY);
   return status;
 }
 
@@ -66,11 +67,10 @@ HAL_StatusTypeDef LSM303_Accel_ReadData(LSM303_HandleTypeDef *handle,
   if (out == NULL)
     return HAL_ERROR;
 
-  uint8_t data[6] = {0, 0, 0, 0, 0, 0};
-
-  HAL_StatusTypeDef status = HAL_I2C_Mem_Read(
-      handle->i2c_bus, handle->accel_address << 1, LSM303_REG_OUT_X_L_A,
-      I2C_MEMADD_SIZE_8BIT, data, 6, HAL_MAX_DELAY);
+  HAL_StatusTypeDef status =
+      HAL_I2C_Mem_Read(handle->i2c_bus, handle->accel_address << 1,
+                       LSM303_REG_OUT_X_L_A | LSM303_REG_AUTO_INCREMENT,
+                       I2C_MEMADD_SIZE_8BIT, (uint8_t *)out, 6, HAL_MAX_DELAY);
 
   uint8_t num_bits;
 
@@ -82,13 +82,11 @@ HAL_StatusTypeDef LSM303_Accel_ReadData(LSM303_HandleTypeDef *handle,
     num_bits = 12;
   }
 
-  int16_t raw =
-      (int16_t)((data[0] << 8) | data[1]); // cast to signed BEFORE shifting
-  out->x = raw >> (16 - num_bits);
-  raw = (int16_t)((data[2] << 8) | data[3]); // cast to signed BEFORE shifting
-  out->y = raw >> (16 - num_bits);
-  raw = (int16_t)((data[4] << 8) | data[5]); // cast to signed BEFORE shifting
-  out->z = raw >> (16 - num_bits);
+  // Right shift the values to align them to the least significant bits
+  out->x >>= (16 - num_bits);
+  out->y >>= (16 - num_bits);
+  out->z >>= (16 - num_bits);
+
   return status;
 }
 
@@ -114,8 +112,8 @@ HAL_StatusTypeDef LSM303_Mag_SetControlRegs(LSM303_HandleTypeDef *handle) {
               (handle->mag_cfg->self_test & LSM303_M_SELF_TEST);
 
   return HAL_I2C_Mem_Write(handle->i2c_bus, handle->mag_address << 1,
-                           LSM303_REG_CFG_REG_A_M, I2C_MEMADD_SIZE_8BIT, config,
-                           3, HAL_MAX_DELAY);
+                           LSM303_REG_CFG_REG_A_M | LSM303_REG_AUTO_INCREMENT,
+                           I2C_MEMADD_SIZE_8BIT, config, 3, HAL_MAX_DELAY);
 }
 
 HAL_StatusTypeDef LSM303_Mag_Enable(LSM303_HandleTypeDef *handle) {
@@ -155,13 +153,20 @@ HAL_StatusTypeDef LSM303_Mag_Disable(LSM303_HandleTypeDef *handle) {
 
 HAL_StatusTypeDef LSM303_Mag_ReadData(LSM303_HandleTypeDef *handle,
                                       LSM303_Int16Vec3 *out) {
-  return HAL_I2C_Mem_Read(handle->i2c_bus, handle->mag_address << 1,
-                          LSM303_REG_OUTX_L_M, I2C_MEMADD_SIZE_8BIT,
-                          (uint8_t *)out, 6, HAL_MAX_DELAY);
+  if (out == NULL)
+    return HAL_ERROR;
+  HAL_StatusTypeDef status =
+      HAL_I2C_Mem_Read(handle->i2c_bus, handle->mag_address << 1,
+                       LSM303_REG_OUTX_L_M | LSM303_REG_AUTO_INCREMENT,
+                       I2C_MEMADD_SIZE_8BIT, (uint8_t *)out, 6, HAL_MAX_DELAY);
+  return status;
 }
 
 HAL_StatusTypeDef LSM303_Mag_IsDataReady(LSM303_HandleTypeDef *handle,
                                          uint8_t *ready) {
+  if (ready == NULL)
+    return HAL_ERROR;
+
   return HAL_I2C_Mem_Read(handle->i2c_bus, handle->mag_address << 1,
                           LSM303_REG_STATUS_REG_M, I2C_MEMADD_SIZE_8BIT, ready,
                           1, HAL_MAX_DELAY);
@@ -169,13 +174,19 @@ HAL_StatusTypeDef LSM303_Mag_IsDataReady(LSM303_HandleTypeDef *handle,
 
 HAL_StatusTypeDef LSM303_Mag_GetHardIronOffset(LSM303_HandleTypeDef *handle,
                                                LSM303_Int16Vec3 *offset) {
+  if (offset == NULL)
+    return HAL_ERROR;
   return HAL_I2C_Mem_Read(handle->i2c_bus, handle->mag_address << 1,
-                          LSM303_REG_OFFSET_X_L_M, I2C_MEMADD_SIZE_8BIT,
-                          (uint8_t *)offset, 6, HAL_MAX_DELAY);
+                          LSM303_REG_OFFSET_X_L_M | LSM303_REG_AUTO_INCREMENT,
+                          I2C_MEMADD_SIZE_8BIT, (uint8_t *)offset, 6,
+                          HAL_MAX_DELAY);
 }
 HAL_StatusTypeDef LSM303_Mag_SetHardIronOffset(LSM303_HandleTypeDef *handle,
                                                const LSM303_Int16Vec3 *offset) {
+  if (offset == NULL)
+    return HAL_ERROR;
   return HAL_I2C_Mem_Write(handle->i2c_bus, handle->mag_address << 1,
-                           LSM303_REG_OFFSET_X_L_M, I2C_MEMADD_SIZE_8BIT,
-                           (uint8_t *)offset, 6, HAL_MAX_DELAY);
+                           LSM303_REG_OFFSET_X_L_M | LSM303_REG_AUTO_INCREMENT,
+                           I2C_MEMADD_SIZE_8BIT, (uint8_t *)offset, 6,
+                           HAL_MAX_DELAY);
 }

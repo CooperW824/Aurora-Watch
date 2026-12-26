@@ -37,6 +37,9 @@
 #define LSM303_REG_FIFO_CTRL_A 0x2E
 #define LSM303_REG_FIFO_SRC_A 0x2F
 
+/* Used to enable auto-increment of register address */
+#define LSM303_REG_AUTO_INCREMENT 0x80
+
 /* --- Magnetometer registers (40h-6Fh) --- */
 #define LSM303_REG_OFFSET_X_L_M 0x45
 #define LSM303_REG_OFFSET_X_H_M 0x46
@@ -237,7 +240,7 @@ HAL_StatusTypeDef LSM303_Accel_Enable(LSM303_HandleTypeDef *handle);
 HAL_StatusTypeDef LSM303_Accel_Disable(LSM303_HandleTypeDef *handle);
 
 HAL_StatusTypeDef LSM303_Accel_IsDataReady(LSM303_HandleTypeDef *handle,
-                                         uint8_t *ready);
+                                           uint8_t *ready);
 HAL_StatusTypeDef LSM303_Accel_ReadData(LSM303_HandleTypeDef *handle,
                                         LSM303_Int16Vec3 *out);
 
