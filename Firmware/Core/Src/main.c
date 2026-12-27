@@ -46,7 +46,7 @@ int main(void) {
     watch_face[i].blue = 0x00;
     FL3237_SetPWM(&fl3237_handle, i, watch_face[i]);
   }
-  FL3237_UpdatePWM(&fl3237_handle);
+ FL3237_UpdatePWM(&fl3237_handle);
 
   LSM303_Int16Vec3 accel_data;
   LSM303_Int16Vec3 mag_data;
@@ -59,7 +59,7 @@ int main(void) {
     LSM303_Mag_ReadData(&lsm303_handle, &mag_data);
     if (HAL_UART_Receive(&huart1, &uart_char, 1, 10) == HAL_OK) {
       if (uart_char == 'c') {
-        ECOMPASS_HardIronCalibration(&lsm303_handle, &fl3237_handle, 1000, 100);
+        ECOMPASS_HardIronCalibration(&lsm303_handle, &fl3237_handle, 300, 100);
       }
     }
 

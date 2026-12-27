@@ -34,7 +34,7 @@ void ECOMPASS_HardIronCalibration(LSM303_HandleTypeDef *handle,
   //    d. Update LED display to show progress
   for (uint16_t i = 0; i < num_samples; i++) {
     LSM303_Int16Vec3 mag_data;
-    if (LSM303_Mag_ReadData(handle, &mag_data)) {
+    if (LSM303_Mag_ReadData(handle, &mag_data) == HAL_OK) {
       // Update min and max values
       min_vals.x = MIN(min_vals.x, mag_data.x);
       min_vals.y = MIN(min_vals.y, mag_data.y);
