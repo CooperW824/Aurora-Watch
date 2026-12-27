@@ -51,6 +51,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/timekeeping.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/init.c
     ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/utils.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/Core/Src/ecompass.c
 )
 
 # Add include paths

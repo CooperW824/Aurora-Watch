@@ -234,7 +234,7 @@ void FL3237_Config() {
   FL3237_SetGlobalCurrent(&fl3237_handle, 0xFF);
   FL3237_SetAllScaling(
       &fl3237_handle,
-      (FL3237_LED_SCALE){.red = 0xFF, .blue = 0xFF, .green = 0xFF});
+      (FL3237_LED_SCALE){.red = 0x40, .blue = 0x40, .green = 0x40}); // Set LEDs to 22% brightness
 
   fl3237_cr.ssd = FL3237_SSD_CHIP_ENABLE;
   fl3237_cr.pms = FL3237_PMS_8_BIT;

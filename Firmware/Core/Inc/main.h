@@ -26,37 +26,12 @@
 extern "C" {
 #endif
 
-/* Includes ------------------------------------------------------------------*/
 #include "stm32u0xx_hal.h"
 
-/* Private includes ----------------------------------------------------------*/
-/* USER CODE BEGIN Includes */
+#define WATCH_FACE_LED_COUNT 12
 
-/* USER CODE END Includes */
-
-/* Exported types ------------------------------------------------------------*/
-/* USER CODE BEGIN ET */
-
-/* USER CODE END ET */
-
-/* Exported constants --------------------------------------------------------*/
-/* USER CODE BEGIN EC */
-
-/* USER CODE END EC */
-
-/* Exported macro ------------------------------------------------------------*/
-/* USER CODE BEGIN EM */
-
-/* USER CODE END EM */
-
-/* Exported functions prototypes ---------------------------------------------*/
 void Error_Handler(void);
 
-/* USER CODE BEGIN EFP */
-
-/* USER CODE END EFP */
-
-/* Private defines -----------------------------------------------------------*/
 #define XL_INT_1_Pin GPIO_PIN_0
 #define XL_INT_1_GPIO_Port GPIOA
 #define XL_INT_2_Pin GPIO_PIN_1
@@ -78,9 +53,9 @@ void Error_Handler(void);
 #define LED_SHUTDOWN_Pin GPIO_PIN_3
 #define LED_SHUTDOWN_GPIO_Port GPIOF
 
-/* USER CODE BEGIN Private defines */
 
-/* USER CODE END Private defines */
+
+
 
 #ifdef __cplusplus
 }
