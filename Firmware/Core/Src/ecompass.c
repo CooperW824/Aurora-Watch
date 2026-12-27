@@ -3,7 +3,9 @@
 #include "lsm303agr.h"
 #include "main.h"
 #include "utils.h"
+#include <math.h>
 #include <stdint.h>
+#include <stdio.h>
 
 void ECOMPASS_HardIronCalibration(LSM303_HandleTypeDef *handle,
                                   FL3237_HandleTypeDef *led_driver,
@@ -18,6 +20,10 @@ void ECOMPASS_HardIronCalibration(LSM303_HandleTypeDef *handle,
   if (delay_ms < 100) {
     delay_ms = 100;
   }
+
+  LSM303_Int16Vec3 zero = {0, 0, 0};
+  LSM303_Mag_SetHardIronOffset(handle, &zero);
+  HAL_Delay(delay_ms); // let a fresh, uncorrected sample arrive
 
   uint16_t led_update_interval = num_samples / WATCH_FACE_LED_COUNT;
 
@@ -80,6 +86,51 @@ void ECOMPASS_ComputeHeading(LSM303_Int16Vec3 *accel_data,
                              LSM303_Int16Vec3 *mag_data,
                              uint8_t *north_led_index,
                              uint8_t *south_led_index) {
-  // TODO: Implement
-  Error_Handler();
+  if (accel_data == NULL || mag_data == NULL || north_led_index == NULL ||
+      south_led_index == NULL) {
+    return;
+  }
+
+  // Uh oh floating points!
+  float ax = (float)(accel_data->x);
+  float ay = (float)(accel_data->y);
+  float az = (float)(accel_data->z);
+
+  float mx = (float)(mag_data->x);
+  float my = (float)(mag_data->y);
+  float mz = (float)(mag_data->z);
+
+  // Forward = +Y, right = -X, down = +Z (accel frame)
+  float ax_b = ay, ay_b = -ax, az_b = az;
+  float mx_b = -my, my_b = mx, mz_b = -mz;
+  // Reference:
+  // https://www.st.com/resource/en/design_tip/dt0058-computing-tilt-measurement-and-tiltcompensated-ecompass-stmicroelectronics.pdf
+
+  float roll = atan2f(ay_b, az_b);
+  float sin_roll = sinf(roll);
+  float cos_roll = cosf(roll);
+
+  float az2 = ay_b * sin_roll + az_b * cos_roll;
+  float pitch = atanf(-ax_b / az2);
+
+  float my2 = mz_b * sin_roll - my_b * cos_roll;
+  float mz2 = my_b * sin_roll + mz_b * cos_roll;
+  float mx2 = mx_b * cosf(pitch) + mz2 * sinf(pitch);
+
+  float heading_rad = atan2f(my2, mx2);
+  float heading_deg = heading_rad * 180.0f / M_PI;
+  if (heading_deg < 0) {
+    heading_deg += 360.0f;
+  }
+  printf("\033[2J\033[H"
+         "Accel (X, Y, Z): %d, %d, %d | Mag (X, Y, Z): %d, %d, %d\r\n",
+         (int16_t)(ax), (int16_t)(ay), (int16_t)(az), (int16_t)(mx),
+         (int16_t)(my), (int16_t)(mz));
+
+  printf("Heading (10th of rad): %d | Heading (10th of deg): %d\r\n",
+         (int16_t)(heading_rad * 10.0f), (int16_t)(heading_deg * 10.0f));
+  printf("Roll (10th of rad): %d | Roll (10th of deg): %d\r\n",
+         (int16_t)(roll * 10.0f), (int16_t)(roll * 180.0f / M_PI * 10.0f));
+  printf("Pitch (10th of rad): %d | Pitch (10th of deg): %d\r\n",
+         (int16_t)(pitch * 10.0f), (int16_t)(pitch * 180.0f / M_PI * 10.0f));
 }

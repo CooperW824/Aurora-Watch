@@ -40,17 +40,11 @@ int main(void) {
   LSM303_Mag_Enable(&lsm303_handle);
 
   FL3237_SetHardwareChipEnable(&fl3237_handle, FL3237_HARDWARE_CHIP_ENABLE);
-  for (uint8_t i = 0; i < WATCH_FACE_LED_COUNT; i++) {
-    watch_face[i].red = 0xFF;
-    watch_face[i].green = 0x00;
-    watch_face[i].blue = 0x00;
-    FL3237_SetPWM(&fl3237_handle, i, watch_face[i]);
-  }
- FL3237_UpdatePWM(&fl3237_handle);
-
   LSM303_Int16Vec3 accel_data;
   LSM303_Int16Vec3 mag_data;
   uint8_t uart_char;
+  uint8_t north_led_index = 0;
+  uint8_t south_led_index = 0;
 
   while (1) {
     HAL_Delay(100);
@@ -62,10 +56,10 @@ int main(void) {
         ECOMPASS_HardIronCalibration(&lsm303_handle, &fl3237_handle, 300, 100);
       }
     }
+    ECOMPASS_ComputeHeading(&accel_data, &mag_data, &north_led_index,
+                            &south_led_index);
 
-    printf("Accel (X, Y, Z): %d, %d, %d | Mag (X, Y, Z): %d, %d, %d\r\n",
-           accel_data.x, accel_data.y, accel_data.z, mag_data.x, mag_data.y,
-           mag_data.z);
+    
   }
 }
 
